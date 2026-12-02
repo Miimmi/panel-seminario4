@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="El freno y el motor: apoyo interactivo del Caso 2 de Fisiologia del Ejercicio Fisico.">
+
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font-family: system-ui, sans-serif; font-size: 14px; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<title>El freno y el motor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+/* Mismo papel y mismos colores que el deck del Grupo 2. Dos paneles en paralelo
+   gobernados por un solo reloj: el coche arriba y el corazón abajo. */
+:root {
+  --bg: #F4F2ED;
+  --surface: #FFFFFF;
+  --ink: #14213D;
+  --ink-2: #3D4659;
+  --ink-soft: #5A6478;
+  --line: #DED8CB;
+  --line-2: #CFC5AE;
+  --freno: #2F5FA8;
+  --motor: #C4551F;
+  --naranja: #A84D14;
+  --f-sans: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E131C; --surface: #161E2C; --ink: #EFEADF; --ink-2: #C6C3BB;
+    --ink-soft: #8E98A8; --line: #263040; --line-2: #36435A;
+    --freno: #6FA3E8; --motor: #EE8450; --naranja: #F0A93C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E131C; --surface: #161E2C; --ink: #EFEADF; --ink-2: #C6C3BB;
+  --ink-soft: #8E98A8; --line: #263040; --line-2: #36435A;
+  --freno: #6FA3E8; --motor: #EE8450; --naranja: #F0A93C;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-sans); font-size: 17px; line-height: 1.6; margin: 0;
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+}
+.wrap {
+  max-width: 980px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-block: 2.4rem 2.8rem;
+}
+.eyebrow {
+  font-family: var(--f-mono); font-size: .72rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--naranja); margin: 0 0 .5rem;
+}
+h1 {
+  font-size: clamp(1.9rem, 6vw, 2.9rem); font-weight: 600;
+  letter-spacing: -.03em; line-height: 1.03; margin: 0 0 .7rem; text-wrap: balance;
+}
+.lede { color: var(--ink-soft); margin: 0 0 1.8rem; max-width: 56ch; }
+
+/* ---------- mando ---------- */
+.mando {
+  display: flex; gap: .7rem; align-items: center; flex-wrap: wrap;
+  padding: 1rem 1.1rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px; margin-bottom: 1rem;
+}
+button {
+  font-family: var(--f-sans); font-size: 1rem; font-weight: 600;
+  border-radius: 99px; border: 1px solid transparent; cursor: pointer;
+  padding: .6rem 1.3rem; transition: transform .12s ease;
+}
+button:active { transform: scale(.97); }
+#go { background: var(--naranja); color: #fff; }
+#reset { background: transparent; color: var(--ink-2); border-color: var(--line-2); }
+.reloj {
+  margin-left: auto; font-family: var(--f-mono); font-size: 1.5rem;
+  font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.reloj small { font-size: .78rem; color: var(--ink-soft); letter-spacing: .08em; }
+
+.scrub { margin-bottom: 1.6rem; }
+input[type="range"] { width: 100%; accent-color: var(--naranja); }
+.scrub-lab {
+  display: flex; justify-content: space-between;
+  font-family: var(--f-mono); font-size: .68rem; color: var(--ink-soft);
+  letter-spacing: .06em; margin-top: .2rem;
+}
+
+/* ---------- paneles ---------- */
+.panels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.panel {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 1.2rem 1.25rem 1.3rem; min-width: 0;
+}
+.panel h2 {
+  font-family: var(--f-mono); font-size: .72rem; font-weight: 500;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft);
+  margin: 0 0 1rem;
+}
+
+.medidor { margin-bottom: 1.15rem; }
+.medidor .top {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: .35rem; gap: .6rem;
+}
+.medidor .nm { font-size: .95rem; font-weight: 600; }
+.medidor .val {
+  font-family: var(--f-mono); font-size: 1.05rem; font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.barra { height: 15px; background: var(--bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.barra i { display: block; height: 100%; width: 0; border-radius: 7px; transition: width .06s linear; }
+.medidor .pie { font-size: .83rem; color: var(--ink-soft); margin-top: .35rem; min-height: 2.4em; }
+
+.freno .nm, .freno .val { color: var(--freno); }
+.freno .barra i { background: var(--freno); }
+.motor .nm, .motor .val { color: var(--motor); }
+.motor .barra i { background: var(--motor); }
+
+.bpm { text-align: center; padding: .2rem 0 .6rem; }
+.bpm .n {
+  font-family: var(--f-mono); font-size: clamp(3rem, 11vw, 4.6rem); font-weight: 500;
+  line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+  display: block; color: var(--ink);
+}
+.bpm .u { font-family: var(--f-mono); font-size: .76rem; letter-spacing: .16em; color: var(--ink-soft); text-transform: uppercase; }
+canvas { display: block; width: 100%; height: auto; margin-top: .4rem; }
+
+.marcas { display: flex; gap: .5rem; margin-top: .9rem; }
+.marca { flex: 1; text-align: center; padding: .5rem .3rem; border-radius: 9px; background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.marca.on { border-color: var(--naranja); background: color-mix(in srgb, var(--naranja) 10%, var(--surface)); }
+.marca .k { font-family: var(--f-mono); font-size: .62rem; letter-spacing: .1em; color: var(--ink-soft); text-transform: uppercase; display: block; }
+.marca .v { font-family: var(--f-mono); font-size: 1.05rem; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---------- conclusión ---------- */
+.remate {
+  margin-top: 1.4rem; padding: 1.2rem 1.3rem;
+  background: color-mix(in srgb, var(--naranja) 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--naranja) 32%, var(--line));
+  border-radius: 12px;
+}
+.remate p { margin: 0; font-size: 1.05rem; font-weight: 500; color: var(--naranja); line-height: 1.45; }
+.nota { margin-top: 1.2rem; font-size: .88rem; color: var(--ink-soft); }
+.nota b { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--naranja); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <p class="eyebrow">Caso práctico 2 · Grupo 2 · apoyo de la diapositiva 4</p>
+  <h1>El freno y el motor</h1>
+  <p class="lede">Dale a parar y mira los dos a la vez. El freno se pone entero de golpe. El motor tarda veinte segundos en bajar de vueltas. Eso es todo lo que hay que entender.</p>
+
+  <div class="mando">
+    <button id="go" type="button">Dejar de pedalear</button>
+    <button id="reset" type="button">Volver a empezar</button>
+    <span class="reloj"><span id="t">0,0</span> <small>S DESDE QUE PARA</small></span>
+  </div>
+
+  <div class="scrub">
+    <input type="range" id="scrub" min="0" max="120" step="0.1" value="0" aria-label="Segundos desde que para de pedalear">
+    <div class="scrub-lab"><span>para</span><span>30 s</span><span>60 s · min 1</span><span>90 s</span><span>120 s · min 2</span></div>
+  </div>
+
+  <div class="panels">
+
+    <section class="panel">
+      <h2>El coche</h2>
+
+      <div class="medidor freno">
+        <div class="top"><span class="nm">El freno</span><span class="val" id="vFreno">0 %</span></div>
+        <div class="barra"><i id="bFreno"></i></div>
+        <p class="pie" id="pFreno">Sin pisar.</p>
+      </div>
+
+      <div class="medidor motor">
+        <div class="top"><span class="nm">Las vueltas del motor</span><span class="val" id="vMotor">100 %</span></div>
+        <div class="barra"><i id="bMotor" style="width:100%"></i></div>
+        <p class="pie" id="pMotor">A tope.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Tu corazón · Edu tras el umbral</h2>
+      <div class="bpm">
+        <span class="n" id="bpm">157</span>
+        <span class="u">pulsaciones por minuto</span>
+      </div>
+      <canvas id="cv" width="760" height="300" aria-label="Curva de la frecuencia cardíaca durante la recuperación"></canvas>
+      <div class="marcas">
+        <div class="marca" id="m1"><span class="k">Minuto 1</span><span class="v" id="v1">—</span></div>
+        <div class="marca" id="m2"><span class="k">Minuto 2</span><span class="v" id="v2">—</span></div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="remate">
+    <p id="remate">Pulsa “Dejar de pedalear” y fíjate en cuál de las dos barras se mueve primero.</p>
+  </div>
+
+  <p class="nota">
+    <b>Qué es cada cosa.</b> El freno es el <b>nervio vago</b>, y su mensajero, la acetilcolina, aparece y desaparece en menos de un segundo. El motor es el <b>sistema simpático</b>, y su mensajero, la noradrenalina, tarda más de veinte segundos en dejar de actuar, con catecolaminas todavía circulando y lactato y calor por eliminar. La curva reproduce los datos de Edu: 157 lpm al acabar, 106 en el minuto 1 y 103 en el minuto 2.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var REPOSO = 53, AF = 48, TF = 22, AS = 56, TS = 900;   // ajustado a 157 / 106 / 103
+  var TAU_MOTOR = 20;                                     // noradrenalina
+  var TMAX = 120;
+
+  function hr(t) { return REPOSO + AF * Math.exp(-t / TF) + AS * Math.exp(-t / TS); }
+  function freno(t) { return Math.min(1, 1 - Math.exp(-t / 0.18)); }
+  function motor(t) { return Math.exp(-t / TAU_MOTOR); }
+
+  var el = function (id) { return document.getElementById(id); };
+  var cv = el("cv"), ctx = cv.getContext("2d");
+  var t = 0, playing = false, last = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  function draw() {
+    var W = 760, H = 300, L = 54, R = 16, T = 18, B = 42;
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== W * ratio) {
+      cv.width = W * ratio; cv.height = H * ratio;
+      cv.style.aspectRatio = W + " / " + H;
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    var line = css("--line"), soft = css("--ink-soft"), ink = css("--ink"), naranja = css("--naranja");
+    function X(s) { return L + (s / TMAX) * (W - L - R); }
+    function Y(v) { return H - B - ((v - 45) / 120) * (H - T - B); }
+
+    ctx.font = "11px " + (css("--f-mono") || "monospace");
+    ctx.fillStyle = soft; ctx.strokeStyle = line; ctx.lineWidth = 1;
+    [60, 90, 120, 150].forEach(function (v) {
+      ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - R, Y(v)); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(String(v), L - 8, Y(v));
+    });
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    [[0, "para"], [60, "min 1"], [120, "min 2"]].forEach(function (p) {
+      ctx.fillText(p[1], X(p[0]), H - B + 10);
+    });
+
+    // curva completa, en gris
+    ctx.strokeStyle = line; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (var s = 0; s <= TMAX; s += 1) {
+      var x = X(s), y = Y(hr(s));
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // tramo recorrido
+    ctx.strokeStyle = naranja; ctx.lineWidth = 3.2; ctx.lineJoin = "round";
+    ctx.beginPath();
+    for (var s2 = 0; s2 <= t; s2 += 0.5) {
+      var x2 = X(s2), y2 = Y(hr(s2));
+      if (s2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
+    }
+    ctx.stroke();
+
+    // punto actual
+    ctx.fillStyle = naranja;
+    ctx.beginPath(); ctx.arc(X(t), Y(hr(t)), 5.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = css("--surface"); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(t), Y(hr(t)), 5.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = ink;
+  }
+
+  function pinta() {
+    var f = freno(t), m = motor(t), b = hr(t);
+
+    el("t").textContent = t.toFixed(1).replace(".", ",");
+    el("scrub").value = t;
+
+    el("bFreno").style.width = (f * 100) + "%";
+    el("vFreno").textContent = Math.round(f * 100) + " %";
+    el("pFreno").textContent = t === 0
+      ? "Sin pisar."
+      : (f > 0.97 ? "Puesto del todo desde el primer instante." : "Entrando.");
+
+    el("bMotor").style.width = (m * 100) + "%";
+    el("vMotor").textContent = Math.round(m * 100) + " %";
+    el("pMotor").textContent = t === 0
+      ? "A tope."
+      : (m > 0.55 ? "Sigue revolucionado." : m > 0.2 ? "Bajando, pero todavía gira." : "Ya casi parado.");
+
+    el("bpm").textContent = Math.round(b);
+
+    var m1 = el("m1"), m2 = el("m2");
+    if (t >= 60) { el("v1").textContent = "−" + Math.round(157 - hr(60)) + " lpm"; m1.classList.add("on"); }
+    else { el("v1").textContent = "—"; m1.classList.remove("on"); }
+    if (t >= 120) { el("v2").textContent = "−" + Math.round(hr(60) - hr(120)) + " más"; m2.classList.add("on"); }
+    else { el("v2").textContent = "—"; m2.classList.remove("on"); }
+
+    var r = el("remate");
+    if (t === 0) r.textContent = "Pulsa “Dejar de pedalear” y fíjate en cuál de las dos barras se mueve primero.";
+    else if (t < 3) r.textContent = "El freno ya está entero. El motor ni se ha enterado.";
+    else if (t < 25) r.textContent = "El freno lleva puesto desde el primer segundo, pero el motor sigue bajando de vueltas. Y mientras gire, el coche no se para del todo.";
+    else if (t < 60) r.textContent = "Aquí está la clave: lo que queda por hacer ya no es frenar, es esperar a que el motor se apague.";
+    else if (t < 120) r.textContent = "En el primer minuto bajó 51 pulsaciones. A partir de aquí, casi nada.";
+    else r.textContent = "Primer minuto: −51. Segundo minuto: solo 3 más. El freno actúa al instante y el motor tarda en bajar de vueltas. El motor es el simpático.";
+
+    draw();
+  }
+
+  function frame(ts) {
+    if (!last) last = ts;
+    var dt = (ts - last) / 1000; last = ts;
+    if (playing) {
+      t = Math.min(TMAX, t + dt * 14);          // 2 minutos en unos 9 segundos
+      if (t >= TMAX) playing = false;
+      pinta();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  el("go").addEventListener("click", function () {
+    if (t >= TMAX) t = 0;
+    if (reduce) { t = TMAX; pinta(); return; }
+    playing = true; last = 0;
+  });
+  el("reset").addEventListener("click", function () { playing = false; t = 0; pinta(); });
+  el("scrub").addEventListener("input", function () { playing = false; t = +this.value; pinta(); });
+
+  var mq = window.matchMedia("(prefers-color-scheme: dark)");
+  if (mq.addEventListener) mq.addEventListener("change", pinta);
+  window.addEventListener("resize", pinta);
+
+  pinta();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
